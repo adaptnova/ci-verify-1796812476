@@ -1,0 +1,12 @@
+name: t1
+on:
+  push:
+    branches: ['ul-swp-*']
+jobs:
+  t:
+    runs-on: [self-hosted]
+    steps:
+      - name: hi
+        run: |
+          mkdir -p /app/data/tasks/4/i265944/raw/ci/t1
+          echo "hi-$(date)-$(hostname)" > /app/data/tasks/4/i265944/raw/ci/t1/hi.txt
