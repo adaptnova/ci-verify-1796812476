@@ -1,0 +1,9 @@
+name: ulping
+on:
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - name: hi
+        run: echo hi
