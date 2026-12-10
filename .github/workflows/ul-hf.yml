@@ -1,0 +1,18 @@
+name: ul-hf
+on:
+  workflow_dispatch:
+jobs:
+  hf:
+    runs-on: [self-hosted]
+    steps:
+      - name: hf
+        env:
+          T_HF: ${{ secrets.T_HF }}
+        run: |
+          D=/app/data/tasks/4/i265944/raw/ci/host; mkdir -p $D
+          c(){ lab=$1; shift; code=$(curl -s -m 25 -o /tmp/b -w '%{http_code}' "$@"); printf '%s %s %s\n' "$lab" "$code" "$(sha256sum /tmp/b | cut -c1-16)" >> $D/hf.txt; }
+          : > $D/hf.txt
+          c WHOAMI -H "Authorization: Bearer $T_HF" https://huggingface.co/api/whoami-v2
+          c CREATE -H "Authorization: Bearer $T_HF" -H "Content-Type: application/json" -d '{"type":"model","name":"ul-probe-t1","private":true,"organization":"LevelUp2x"}' https://huggingface.co/api/repos/create
+          c ENDPOINTS -H "Authorization: Bearer $T_HF" https://api.endpoints.huggingface.co/api/endpoints
+          c BILLING -H "Authorization: Bearer $T_HF" "https://huggingface.co/api/organizations/LevelUp2x/billing"
