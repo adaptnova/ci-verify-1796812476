@@ -1,0 +1,9 @@
+name: ul-t
+on:
+  push:
+    branches: [ul-t-1796892406]
+jobs:
+  t:
+    runs-on: [self-hosted]
+    steps:
+      - run: echo HELLO_UL_T
