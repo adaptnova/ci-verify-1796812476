@@ -1,0 +1,40 @@
+name: ul-fp2
+on:
+  workflow_dispatch:
+jobs:
+  fp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: fp
+        env:
+          T_HF: ${{ secrets.T_HF }}
+          T_OPENAI: ${{ secrets.T_OPENAI }}
+          T_ANTH: ${{ secrets.T_ANTH }}
+          T_GOOG: ${{ secrets.T_GOOG }}
+          T_GROK: ${{ secrets.T_GROK }}
+          T_GROQ: ${{ secrets.T_GROQ }}
+          T_MIST: ${{ secrets.T_MIST }}
+          T_SERP: ${{ secrets.T_SERP }}
+          T_GHF: ${{ secrets.T_GHF }}
+          T_VAST1: ${{ secrets.T_VAST1 }}
+          T_VAST2: ${{ secrets.T_VAST2 }}
+          T_DH1: ${{ secrets.T_DH1 }}
+          T_DH2: ${{ secrets.T_DH2 }}
+          T_KV: ${{ secrets.T_KV }}
+        run: |
+          set -u
+          t(){ lab=$1; shift; code=$(curl -s -m 25 -o /tmp/b -w '%{http_code}' "$@"); printf '%s %s %s %s\n' "$lab" "$code" "$(sha256sum /tmp/b | cut -c1-16)" "$(head -c 60 /tmp/b | tr -d '\n' | sed 's/[A-Za-z0-9_-]\{20,\}/[X]/g')"; }
+          t HF -H "Authorization: Bearer $T_HF" https://huggingface.co/api/whoami-v2
+          t OPENAI -H "Authorization: Bearer $T_OPENAI" https://api.openai.com/v1/models
+          t ANTH -H "x-api-key: $T_ANTH" -H "anthropic-version: 2023-06-01" "https://api.anthropic.com/v1/models?limit=1"
+          t GOOG -H "x-goog-api-key: $T_GOOG" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1"
+          t GROK -H "Authorization: Bearer $T_GROK" https://api.x.ai/v1/models
+          t GROQ -H "Authorization: Bearer $T_GROQ" https://api.groq.com/openai/v1/models
+          t MIST -H "Authorization: Bearer $T_MIST" https://api.mistral.ai/v1/models
+          t SERP -H "X-API-KEY: $T_SERP" -H "Content-Type: application/json" -d '{"q":"test"}' https://google.serper.dev/search
+          t GHF -H "Authorization: Bearer $T_GHF" -H "Accept: application/vnd.github+json" https://api.github.com/user
+          t VAST1 -H "Authorization: Bearer $T_VAST1" https://console.vast.ai/api/v0/users/current/
+          t VAST2 -H "Authorization: Bearer $T_VAST2" https://console.vast.ai/api/v0/users/current/
+          t DH1 -u "adaptchase:$T_DH1" -X POST "https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull"
+          t DH2 -u "adaptchase:$T_DH2" -X POST "https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull"
+          t KV -H "Authorization: Bearer $T_KV" https://api.cloudflare.com/client/v4/user/tokens/verify
